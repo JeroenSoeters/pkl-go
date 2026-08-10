@@ -227,7 +227,9 @@ func (m *evaluatorManager) listen() {
 		case *msgapi.CreateEvaluatorResponse:
 			ch, exists := m.pendingEvaluators.Load(msg.RequestId)
 			if !exists {
-				log.Default().Printf("warn: received a message for an unknown request id: %d", msg.RequestId)
+				// A response for an id that is no longer pending is either a
+				// duplicate of an already-delivered response or a reply
+				// abandoned by close or timeout; ignore it.
 				return
 			}
 			cch := ch.(chan *msgapi.CreateEvaluatorResponse)
